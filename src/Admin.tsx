@@ -24,7 +24,8 @@ export default function Admin() {
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged(user => {
-      if (user && user.email === 'm.painecura.g@gmail.com') {
+      const adminEmails = ['m.painecura.g@gmail.com', 'jcontreras.ktr@gmail.com'];
+      if (user && user.email && adminEmails.includes(user.email)) {
         setIsAdmin(true);
         fetchSurveys();
       } else {
