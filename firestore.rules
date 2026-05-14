@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 0.1 Primitives definitions
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() { 
+      // The admin is explicitly m.painecura.g@gmail.com
+      return isSignedIn() && 
+             request.auth.token.email == 'm.painecura.g@gmail.com' && 
+             request.auth.token.email_verified == true;
+    }
+    
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+
+    // SurveyResponse Schema Validation Blueprint
+    function isValidSurveyResponse(data) {
+      return data.keys().hasAll(['name', 'profession', 'email', 'whatsapp', 'consent', 'createdAt', 'zonas']) &&
+             data.keys().size() <= 12 &&
+             // Field Validations
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.profession is string && data.profession.size() > 0 && data.profession.size() <= 100 &&
+             data.email is string && data.email.size() > 0 && data.email.size() <= 100 &&
+             data.whatsapp is string && data.whatsapp.size() <= 30 &&
+             data.consent is bool && data.consent == true &&
+             data.createdAt == request.time &&
+             data.zonas is list && data.zonas.size() <= 10 &&
+             (data.zonas.size() == 0 || data.zonas[0] is string) &&
+             // Optional fields validation
+             (!('frecuencia' in data) || (data.frecuencia is string && data.frecuencia.size() <= 50)) &&
+             (!('impacto' in data) || (data.impacto is string && data.impacto.size() <= 100)) &&
+             (!('interes' in data) || (data.interes is string && data.interes.size() <= 100)) &&
+             (!('formato' in data) || (data.formato is string && data.formato.size() <= 100)) &&
+             (!('insight' in data) || (data.insight is string && data.insight.size() <= 1000));
+    }
+
+    // Surveys Collection Path
+    match /surveys/{surveyId} {
+      allow read: if isAdmin();
+      
+      allow create: if isValidId(surveyId) &&
+                    isValidSurveyResponse(incoming());
+      
+      allow update: if false; // Surveys cannot be modified after submission
+      allow delete: if isAdmin();
+    }
+  }
+}

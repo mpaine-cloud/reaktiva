@@ -1,0 +1,30 @@
+{
+  "entities": {
+    "SurveyResponse": {
+      "title": "Survey Response",
+      "description": "A response to the biomechanical evaluation survey.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "profession": { "type": "string" },
+        "email": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "consent": { "type": "boolean" },
+        "frecuencia": { "type": "string" },
+        "zonas": { "type": "array", "items": { "type": "string" } },
+        "impacto": { "type": "string" },
+        "interes": { "type": "string" },
+        "formato": { "type": "string" },
+        "insight": { "type": "string" },
+        "createdAt": { "type": "timestamp" }
+      },
+      "required": ["name", "profession", "email", "whatsapp", "consent", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/surveys/{surveyId}": {
+      "schema": { "$ref": "#/entities/SurveyResponse" },
+      "description": "Stores user survey responses."
+    }
+  }
+}
