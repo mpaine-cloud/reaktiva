@@ -11,9 +11,9 @@ service cloud.firestore {
     function existing() { return resource.data; }
     function isSignedIn() { return request.auth != null; }
     function isAdmin() { 
-      // The admin is explicitly m.painecura.g@gmail.com
+      // The admin is explicitly m.painecura.g@gmail.com or jcontreras.ktr@gmail.com
       return isSignedIn() && 
-             request.auth.token.email == 'm.painecura.g@gmail.com' && 
+             (request.auth.token.email == 'm.painecura.g@gmail.com' || request.auth.token.email == 'jcontreras.ktr@gmail.com') && 
              request.auth.token.email_verified == true;
     }
     
